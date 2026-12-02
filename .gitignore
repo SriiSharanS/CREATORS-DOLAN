@@ -1,0 +1,21 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Large local FFmpeg binaries (exceed GitHub 100 MB limit)
+ffmpeg.exe
+ffprobe.exe
+
+# Sensitive browser cookies
+cookies.txt
+
+# Downloaded media files (keep directory structure)
+downloads/*
+!downloads/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db

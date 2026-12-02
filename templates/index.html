@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Video Saver — YouTube, Instagram Reels &amp; Pinterest</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d16;
+      --bg-glow: #151d33;
+      --surface: #111827;
+      --surface-alt: #182235;
+      --border: #26324d;
+      --border-focus: #6366f1;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --success-border: rgba(16, 185, 129, 0.42);
+      --success-text: #a7f3d0;
+      --error-bg: rgba(239, 68, 68, 0.12);
+      --error-border: rgba(239, 68, 68, 0.42);
+      --error-text: #fecaca;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.4);
+      --warn-text: #fde68a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, var(--bg-glow), var(--bg) 60%);
+      color: var(--text);
+      padding: 32px 16px 64px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .badge.yt {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .badge.ig {
+      color: #f9a8d4;
+      border-color: rgba(236, 72, 153, 0.35);
+    }
+
+    .badge.pin {
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.38);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    code {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 0.9em;
+      color: #e2e8f0;
+    }
+
+    .alert-warning {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .url-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    input[type="url"],
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="url"]:focus,
+    select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .url-row input[type="url"] {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #212e47;
+      border-color: #36476b;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 20px;
+      font-size: 15px;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: none;
+    }
+
+    .is-loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .preview-loading {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .preview-loading.visible {
+      display: flex;
+    }
+
+    .preview-loading .spinner {
+      display: inline-block;
+      border-color: rgba(148, 163, 184, 0.3);
+      border-top-color: #a5b4fc;
+    }
+
+    .preview-card {
+      display: none;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .preview-card.visible {
+      display: flex;
+    }
+
+    .preview-media {
+      position: relative;
+      width: 168px;
+      height: 96px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-placeholder {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .preview-media.no-thumb img {
+      display: none;
+    }
+
+    .preview-media.no-thumb .preview-placeholder {
+      display: flex;
+    }
+
+    .duration-pill {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      background: rgba(9, 13, 22, 0.86);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      line-height: 1.3;
+    }
+
+    .preview-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .preview-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .platform-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.18);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    .preview-title {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .preview-uploader {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .banner {
+      display: none;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      word-break: break-word;
+    }
+
+    .banner.visible {
+      display: block;
+    }
+
+    .banner.success {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .banner.error {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+
+    .banner-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .banner-details {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    .banner-actions {
+      margin-top: 10px;
+    }
+
+    .save-link {
+      display: inline-block;
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(99, 102, 241, 0.2);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.45);
+    }
+
+    .save-link:hover {
+      background: rgba(99, 102, 241, 0.32);
+    }
+
+    .recent-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .recent-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .file-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .file-info {
+      min-width: 0;
+    }
+
+    .file-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+      margin-bottom: 3px;
+    }
+
+    .file-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 18px;
+      }
+
+      .url-row {
+        flex-wrap: wrap;
+      }
+
+      .url-row input[type="url"] {
+        flex: 1 1 100%;
+      }
+
+      .url-row button {
+        flex: 1;
+      }
+
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .file-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .preview-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .preview-media {
+        width: 100%;
+        height: 170px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="badges">
+        <span class="badge yt">YouTube Videos &amp; Shorts</span>
+        <span class="badge ig">Instagram Reels</span>
+        <span class="badge pin">Pinterest Pins</span>
+        <span class="badge">Offline Local UI</span>
+      </div>
+      <h1>Local Video Saver</h1>
+      <p class="subtitle">Download YouTube videos, Instagram Reels, and Pinterest video Pins directly into your local <code>downloads/</code> folder.</p>
+    </header>
+
+    {% if not ffmpeg_installed %}
+    <div class="alert-warning">
+      <strong>FFmpeg not detected on PATH.</strong> Merging high-resolution video + audio into <code>.mp4</code> and extracting <code>.mp3</code> audio require FFmpeg. Install on Windows with: <code>winget install Gyan.FFmpeg</code>
+    </div>
+    {% endif %}
+
+    <section class="card" aria-label="Video downloader">
+      <form id="download-form" novalidate>
+        <div class="field">
+          <label for="url-input">Video, Reel, or Pin URL</label>
+          <div class="url-row">
+            <input
+              id="url-input"
+              name="url"
+              type="url"
+              placeholder="https://www.youtube.com/watch?v=..., https://www.instagram.com/reel/..., or https://pin.it/..."
+              autocomplete="off"
+              required
+            />
+            <button type="button" id="paste-btn" class="btn-secondary">Paste</button>
+            <button type="button" id="preview-btn" class="btn-secondary">Preview</button>
+            <button type="button" id="clear-btn" class="btn-secondary">Clear</button>
+          </div>
+        </div>
+
+        <div class="options-grid">
+          <div>
+            <label for="quality-select">Quality</label>
+            <select id="quality-select" name="quality">
+              <option value="1080" selected>1080p MP4</option>
+              <option value="720">720p MP4</option>
+              <option value="2160">Best / 4K MP4</option>
+              <option value="audio">Audio Only MP3</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="browser-select">Browser Cookies (for Instagram Reels)</label>
+            <select id="browser-select" name="browser">
+              <option value="" selected>None</option>
+              <option value="chrome">Chrome</option>
+              <option value="edge">Edge</option>
+              <option value="brave">Brave</option>
+              <option value="firefox">Firefox</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="preview-loading" class="preview-loading" role="status" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Fetching preview...</span>
+        </div>
+
+        <div id="preview-card" class="preview-card" aria-live="polite">
+          <div id="preview-media" class="preview-media no-thumb">
+            <img id="preview-thumb" src="" alt="Video thumbnail preview" />
+            <div class="preview-placeholder">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none" />
+              </svg>
+              <span>No Thumbnail</span>
+            </div>
+            <span id="preview-duration" class="duration-pill" style="display: none;"></span>
+          </div>
+          <div class="preview-body">
+            <div class="preview-tags">
+              <span id="preview-platform" class="platform-tag">Video</span>
+            </div>
+            <h3 id="preview-title" class="preview-title"></h3>
+            <p id="preview-uploader" class="preview-uploader"></p>
+          </div>
+        </div>
+
+        <button type="submit" id="download-btn" class="btn-primary">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="download-btn-text">Download to Folder</span>
+        </button>
+      </form>
+
+      <div id="result-banner" class="banner" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-label="Recent Downloads">
+      <div class="recent-header">
+        <h2>Recent Downloads</h2>
+        <button type="button" id="refresh-btn" class="btn-secondary">Refresh</button>
+      </div>
+      <ul id="recent-list" class="file-list"></ul>
+      <p id="empty-state" class="empty-state">Loading recent downloads...</p>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("download-form");
+    const urlInput = document.getElementById("url-input");
+    const pasteBtn = document.getElementById("paste-btn");
+    const previewBtn = document.getElementById("preview-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const qualitySelect = document.getElementById("quality-select");
+    const browserSelect = document.getElementById("browser-select");
+    const previewLoading = document.getElementById("preview-loading");
+    const previewCard = document.getElementById("preview-card");
+    const previewMedia = document.getElementById("preview-media");
+    const previewThumb = document.getElementById("preview-thumb");
+    const previewDuration = document.getElementById("preview-duration");
+    const previewPlatform = document.getElementById("preview-platform");
+    const previewTitle = document.getElementById("preview-title");
+    const previewUploader = document.getElementById("preview-uploader");
+    const downloadBtn = document.getElementById("download-btn");
+    const downloadBtnText = document.getElementById("download-btn-text");
+    const resultBanner = document.getElementById("result-banner");
+    const refreshBtn = document.getElementById("refresh-btn");
+    const recentList = document.getElementById("recent-list");
+    const emptyState = document.getElementById("empty-state");
+
+    let previewTimer = null;
+    let previewController = null;
+    let lastPreviewKey = "";
+
+    function clearBanner() {
+      resultBanner.className = "banner";
+      resultBanner.innerHTML = "";
+    }
+
+    function clearPreview() {
+      if (previewTimer) {
+        clearTimeout(previewTimer);
+        previewTimer = null;
+      }
+      if (previewController) {
+        previewController.abort();
+        previewController = null;
+      }
+      lastPreviewKey = "";
+      previewLoading.classList.remove("visible");
+      previewCard.classList.remove("visible");
+      previewMedia.classList.add("no-thumb");
+      previewThumb.removeAttribute("src");
+      previewDuration.textContent = "";
+      previewDuration.style.display = "none";
+      previewPlatform.textContent = "Video";
+      previewTitle.textContent = "";
+      previewUploader.textContent = "";
+    }
+
+    function isSupportedPreviewUrl(rawUrl) {
+      try {
+        const parsed = new URL(rawUrl);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+        const host = parsed.hostname.toLowerCase();
+        return (
+          host === "youtu.be" ||
+          host === "youtube.com" ||
+          host.endsWith(".youtube.com") ||
+          host === "youtube-nocookie.com" ||
+          host.endsWith(".youtube-nocookie.com") ||
+          host === "instagram.com" ||
+          host.endsWith(".instagram.com") ||
+          host === "pinterest.com" ||
+          host.endsWith(".pinterest.com") ||
+          host === "pin.it" ||
+          host.endsWith(".pin.it")
+        );
+      } catch {
+        return false;
+      }
+    }
+
+    previewThumb.addEventListener("load", () => {
+      previewMedia.classList.remove("no-thumb");
+    });
+
+    previewThumb.addEventListener("error", () => {
+      previewMedia.classList.add("no-thumb");
+    });
+
+    function renderPreview(data) {
+      previewTitle.textContent = data.title || "Untitled";
+      previewUploader.textContent = data.uploader ? `By ${data.uploader}` : "Unknown creator";
+      previewPlatform.textContent = data.extractor_key || "Video";
+
+      if (data.duration_string) {
+        previewDuration.textContent = data.duration_string;
+        previewDuration.style.display = "inline-block";
+      } else {
+        previewDuration.textContent = "";
+        previewDuration.style.display = "none";
+      }
+
+      if (data.thumbnail) {
+        previewMedia.classList.add("no-thumb");
+        previewThumb.src = `/thumbnail-proxy?url=${encodeURIComponent(data.thumbnail)}`;
+      } else {
+        previewMedia.classList.add("no-thumb");
+        previewThumb.removeAttribute("src");
+      }
+
+      previewCard.classList.add("visible");
+    }
+
+    async function fetchPreview(url, { force = false, quietErrors = false } = {}) {
+      const trimmed = (url || "").trim();
+      if (!trimmed) {
+        if (!quietErrors) {
+          showError("Please enter a YouTube, Instagram Reel, or Pinterest URL to preview.");
+          urlInput.focus();
+        }
+        return;
+      }
+
+      const browser = browserSelect.value;
+      const cacheKey = `${trimmed}::${browser}`;
+      if (!force && cacheKey === lastPreviewKey && previewCard.classList.contains("visible")) {
+        return;
+      }
+
+      if (previewController) {
+        previewController.abort();
+      }
+      previewController = new AbortController();
+      previewLoading.classList.add("visible");
+      previewBtn.disabled = true;
+
+      try {
+        const response = await fetch("/preview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: trimmed, browser }),
+          signal: previewController.signal,
+        });
+        const data = await response.json();
+        if (!response.ok || data.status !== "success") {
+          previewCard.classList.remove("visible");
+          lastPreviewKey = "";
+          if (!quietErrors) {
+            showError(data.error || "Could not load video preview.");
+          }
+          return;
+        }
+        lastPreviewKey = cacheKey;
+        if (!quietErrors) {
+          clearBanner();
+        }
+        renderPreview(data);
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        previewCard.classList.remove("visible");
+        lastPreviewKey = "";
+        if (!quietErrors) {
+          showError(`Preview failed: ${err.message}`);
+        }
+      } finally {
+        previewLoading.classList.remove("visible");
+        previewBtn.disabled = downloadBtn.disabled;
+      }
+    }
+
+    function scheduleAutoPreview(url) {
+      if (previewTimer) {
+        clearTimeout(previewTimer);
+        previewTimer = null;
+      }
+      const trimmed = (url || "").trim();
+      if (!trimmed) {
+        clearPreview();
+        return;
+      }
+      if (!isSupportedPreviewUrl(trimmed)) {
+        return;
+      }
+      previewTimer = setTimeout(() => {
+        fetchPreview(trimmed, { quietErrors: true });
+      }, 600);
+    }
+
+    function showError(message) {
+      resultBanner.className = "banner error visible";
+      resultBanner.innerHTML = "";
+
+      const title = document.createElement("div");
+      title.className = "banner-title";
+      title.textContent = "Download Failed";
+
+      const detail = document.createElement("div");
+      detail.textContent = message;
+
+      resultBanner.appendChild(title);
+      resultBanner.appendChild(detail);
+    }
+
+    function showSuccess(data) {
+      resultBanner.className = "banner success visible";
+      resultBanner.innerHTML = "";
+
+      const title = document.createElement("div");
+      title.className = "banner-title";
+      title.textContent = "Saved to Local Folder";
+
+      const details = document.createElement("div");
+      details.className = "banner-details";
+
+      const videoLine = document.createElement("div");
+      videoLine.textContent = `Title: ${data.title || data.filename}`;
+
+      const fileLine = document.createElement("div");
+      fileLine.textContent = "File: ";
+      const fileCode = document.createElement("code");
+      fileCode.textContent = data.filename;
+      fileLine.appendChild(fileCode);
+
+      const folderLine = document.createElement("div");
+      folderLine.textContent = "Folder: ";
+      const folderCode = document.createElement("code");
+      folderCode.textContent = data.folder_path;
+      folderLine.appendChild(folderCode);
+
+      details.appendChild(videoLine);
+      details.appendChild(fileLine);
+      details.appendChild(folderLine);
+
+      resultBanner.appendChild(title);
+      resultBanner.appendChild(details);
+
+      if (data.download_url) {
+        const actions = document.createElement("div");
+        actions.className = "banner-actions";
+        const link = document.createElement("a");
+        link.className = "save-link";
+        link.href = data.download_url;
+        link.textContent = "Save Copy via Browser";
+        actions.appendChild(link);
+        resultBanner.appendChild(actions);
+      }
+    }
+
+    function setLoading(isLoading) {
+      downloadBtn.disabled = isLoading;
+      pasteBtn.disabled = isLoading;
+      previewBtn.disabled = isLoading;
+      clearBtn.disabled = isLoading;
+      downloadBtn.classList.toggle("is-loading", isLoading);
+      downloadBtnText.textContent = isLoading ? "Downloading..." : "Download to Folder";
+    }
+
+    function renderFiles(files) {
+      recentList.innerHTML = "";
+      if (!files || files.length === 0) {
+        emptyState.textContent = "No downloaded files yet.";
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+      for (const file of files) {
+        const item = document.createElement("li");
+        item.className = "file-item";
+
+        const info = document.createElement("div");
+        info.className = "file-info";
+
+        const name = document.createElement("div");
+        name.className = "file-name";
+        name.textContent = file.name;
+
+        const meta = document.createElement("div");
+        meta.className = "file-meta";
+        const sizeLabel = typeof file.size_mb === "number" ? `${file.size_mb.toFixed(2)} MB` : `${file.size_mb} MB`;
+        meta.textContent = file.timestamp ? `${sizeLabel} • ${file.timestamp}` : sizeLabel;
+
+        info.appendChild(name);
+        info.appendChild(meta);
+
+        const link = document.createElement("a");
+        link.className = "save-link";
+        link.href = `/downloads/${encodeURIComponent(file.name)}`;
+        link.textContent = "Save";
+
+        item.appendChild(info);
+        item.appendChild(link);
+        recentList.appendChild(item);
+      }
+    }
+
+    async function loadRecentFiles() {
+      try {
+        const response = await fetch("/files");
+        const data = await response.json();
+        if (!response.ok) {
+          emptyState.textContent = data.error || "Could not load recent downloads.";
+          emptyState.style.display = "block";
+          return;
+        }
+        renderFiles(data.files);
+      } catch (err) {
+        emptyState.textContent = `Could not load recent downloads: ${err.message}`;
+        emptyState.style.display = "block";
+      }
+    }
+
+    pasteBtn.addEventListener("click", async () => {
+      if (!navigator.clipboard || typeof navigator.clipboard.readText !== "function") {
+        showError("Clipboard access is not available in this browser context. Please paste manually with Ctrl+V.");
+        urlInput.focus();
+        return;
+      }
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          urlInput.value = text.trim();
+          clearBanner();
+          scheduleAutoPreview(urlInput.value);
+        }
+        urlInput.focus();
+      } catch (err) {
+        showError("Clipboard permission denied. Please allow clipboard access or paste manually with Ctrl+V.");
+        urlInput.focus();
+      }
+    });
+
+    previewBtn.addEventListener("click", () => {
+      if (previewTimer) {
+        clearTimeout(previewTimer);
+        previewTimer = null;
+      }
+      fetchPreview(urlInput.value, { force: true, quietErrors: false });
+    });
+
+    clearBtn.addEventListener("click", () => {
+      urlInput.value = "";
+      clearBanner();
+      clearPreview();
+      urlInput.focus();
+    });
+
+    urlInput.addEventListener("input", () => {
+      scheduleAutoPreview(urlInput.value);
+    });
+
+    urlInput.addEventListener("paste", () => {
+      setTimeout(() => scheduleAutoPreview(urlInput.value), 0);
+    });
+
+    browserSelect.addEventListener("change", () => {
+      const trimmed = urlInput.value.trim();
+      if (isSupportedPreviewUrl(trimmed)) {
+        fetchPreview(trimmed, { force: true, quietErrors: true });
+      }
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const url = urlInput.value.trim();
+      if (!url) {
+        showError("Please enter a YouTube, Instagram Reel, or Pinterest URL.");
+        urlInput.focus();
+        return;
+      }
+
+      clearBanner();
+      setLoading(true);
+
+      try {
+        const response = await fetch("/download", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url,
+            quality: qualitySelect.value,
+            browser: browserSelect.value,
+          }),
+        });
+
+        const data = await response.json();
+        if (!response.ok || data.status !== "success") {
+          showError(data.error || "Download failed.");
+          return;
+        }
+
+        showSuccess(data);
+        await loadRecentFiles();
+      } catch (err) {
+        showError(`Network error: ${err.message}`);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    refreshBtn.addEventListener("click", loadRecentFiles);
+    document.addEventListener("DOMContentLoaded", loadRecentFiles);
+  </script>
+</body>
+</html>
